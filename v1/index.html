@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CourtSpot prototype v1</title>
+<style>
+  :root{--navy:#1E2330;--navy2:#2E3442;--orange:#E8762B;--green:#3E8E5E;--red:#C0392B;--grey:#F2F3F5;--muted:#6B7280}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+  body{background:#d9dce2;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:20px 0}
+  .phone{width:360px;min-height:700px;background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.2);position:relative}
+  @media (max-width:420px){body{padding:0;background:#fff}.phone{width:100%;min-height:100vh;border-radius:0;box-shadow:none}}
+  .screen{display:none;padding:22px 20px 30px}
+  .screen.on{display:block}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .logo{font-weight:bold;font-size:20px;color:var(--navy)} .logo span{color:var(--orange)}
+  .back{background:none;border:none;font-size:15px;color:var(--navy);cursor:pointer}
+  h2{font-size:20px;color:var(--navy);margin-bottom:6px}
+  p.sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+  .court{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:12px;background:var(--grey);margin-bottom:10px}
+  .court b{color:var(--navy)} .court small{display:block;color:var(--muted);margin-top:3px}
+  .tag{font-size:12px;font-weight:bold;color:#fff;padding:5px 10px;border-radius:20px}
+  .free{background:var(--green)} .busy{background:var(--red)}
+  .btn{display:block;width:100%;padding:14px;border:none;border-radius:12px;background:var(--orange);color:#fff;font-size:16px;font-weight:bold;cursor:pointer;margin-top:16px}
+  .btn.ghost{background:var(--grey);color:var(--navy)}
+  .slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .slot{padding:14px 0;text-align:center;border-radius:10px;border:2px solid var(--grey);font-weight:bold;color:var(--navy);cursor:pointer;background:#fff}
+  .slot.taken{background:var(--grey);color:#aaa;text-decoration:line-through;cursor:default}
+  .slot.sel{border-color:var(--orange);background:#fdf0e7}
+  .item{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:12px;background:var(--grey);margin-bottom:10px}
+  .item small{display:block;color:var(--muted)}
+  .check{width:24px;height:24px;border-radius:6px;border:2px solid var(--navy2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff}
+  .check.on{background:var(--orange);border-color:var(--orange)}
+  .qr{width:170px;height:170px;margin:18px auto;display:grid;grid-template-columns:repeat(9,1fr);gap:2px;padding:10px;background:#fff;border:3px solid var(--navy)}
+  .qr i{background:var(--navy)} .qr i.w{background:#fff}
+  .summary{background:var(--grey);border-radius:12px;padding:14px;font-size:14px;color:var(--navy);line-height:1.7}
+  .done{text-align:center}
+  .tick{width:56px;height:56px;border-radius:50%;background:var(--green);color:#fff;font-size:30px;line-height:56px;margin:6px auto 10px}
+  .ver{position:absolute;bottom:8px;right:12px;font-size:10px;color:#bbb}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- Screen 1: courts -->
+  <section class="screen on" id="s1">
+    <div class="top"><div class="logo">Court<span>Spot</span></div><div style="font-size:13px;color:var(--muted)">Today</div></div>
+    <h2>Basketball courts</h2>
+    <p class="sub">Sports hall, right now</p>
+    <div class="court"><div><b>Court 1</b><small>Busy until 6:00 pm</small></div><span class="tag busy">Busy</span></div>
+    <div class="court" onclick="go('s2')" style="cursor:pointer"><div><b>Court 2</b><small>Tap to see times</small></div><span class="tag free">Free</span></div>
+    <div class="court"><div><b>Court 3</b><small>Busy until 5:00 pm</small></div><span class="tag busy">Busy</span></div>
+  </section>
+
+  <!-- Screen 2: time slots -->
+  <section class="screen" id="s2">
+    <div class="top"><button class="back" onclick="go('s1')">&lsaquo; Back</button><div class="logo">Court<span>Spot</span></div></div>
+    <h2>Court 2</h2>
+    <p class="sub">Pick a time slot (1 hour)</p>
+    <div class="slots">
+      <div class="slot taken">3:00 pm</div>
+      <div class="slot taken">4:00 pm</div>
+      <div class="slot" onclick="pick(this,'5:00 pm')">5:00 pm</div>
+      <div class="slot" onclick="pick(this,'6:00 pm')">6:00 pm</div>
+      <div class="slot" onclick="pick(this,'7:00 pm')">7:00 pm</div>
+      <div class="slot taken">8:00 pm</div>
+    </div>
+    <button class="btn" onclick="if(state.time)go('s3')">Next</button>
+  </section>
+
+  <!-- Screen 3: equipment -->
+  <section class="screen" id="s3">
+    <div class="top"><button class="back" onclick="go('s2')">&lsaquo; Back</button><div class="logo">Court<span>Spot</span></div></div>
+    <h2>Equipment</h2>
+    <p class="sub">Borrow with your student ID</p>
+    <div class="item"><div><b>Basketball</b><small>4 available</small></div><div class="check" id="ball" onclick="toggle(this)"></div></div>
+    <div class="item"><div><b>Bibs (set of 5)</b><small>2 available</small></div><div class="check" onclick="toggle(this)"></div></div>
+    <button class="btn" onclick="confirmB()">Confirm</button>
+  </section>
+
+  <!-- Screen 4: confirmed -->
+  <section class="screen" id="s4">
+    <div class="done">
+      <div class="tick">&#10003;</div>
+      <h2>Booked</h2>
+      <p class="sub">Show this code at the sports hall desk</p>
+    </div>
+    <div class="qr" id="qr"></div>
+    <div class="summary" id="sum"></div>
+    <button class="btn ghost" onclick="reset()">Done</button>
+  </section>
+
+  <div class="ver">CourtSpot prototype v1</div>
+</div>
+<script>
+  const state={time:null};
+  function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');window.scrollTo(0,0)}
+  function pick(el,t){document.querySelectorAll('.slot').forEach(s=>s.classList.remove('sel'));el.classList.add('sel');state.time=t}
+  function toggle(el){el.classList.toggle('on');el.textContent=el.classList.contains('on')?'\u2713':''}
+  function confirmB(){
+    const items=[...document.querySelectorAll('#s3 .item')].filter(i=>i.querySelector('.check').classList.contains('on')).map(i=>i.querySelector('b').textContent);
+    document.getElementById('sum').innerHTML='<b>Court 2</b><br>Today, '+state.time+'<br>Equipment: '+(items.length?items.join(', '):'None');
+    go('s4')}
+  function reset(){state.time=null;document.querySelectorAll('.slot,.check').forEach(e=>{e.classList.remove('sel','on');if(e.classList.contains('check'))e.textContent=''});go('s1')}
+  const q=document.getElementById('qr');const pat='111111101100000101101110101101110101100000101111111101000000000101011010110101101011110100101101001011111101010';
+  for(let i=0;i<81;i++){const c=document.createElement('i');if(pat[i]!=='1')c.className='w';q.appendChild(c)}
+</script>
+</body>
+</html>
